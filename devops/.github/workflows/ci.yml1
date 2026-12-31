@@ -1,0 +1,53 @@
+
+name: Static Website CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    name: Build and Test Static Website
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            echo "No dependencies required"
+          fi
+
+      - name: Build Website
+        run: |
+          if [ -f package.json ]; then
+            npm run build --if-present
+          else
+            echo "Static website detected. No build required."
+          fi
+
+      - name: Check Website Files
+        run: |
+          if [ -d dist ]; then
+            echo "Build successful: dist directory found"
+          elif [ -d build ]; then
+            echo "Build successful: build directory found"
+          elif [ -f index.html ]; then
+            echo "Static website is ready"
+          else
+            echo "Website files not found!"
+            exit 1
+          fi
